@@ -11,6 +11,9 @@ namespace {
 
 bool TransliterateImpl(const ICU::TransliterateType transliterate, const char* id, QString& str)
 {
+	if (str.isEmpty())
+		return true;
+
 	assert(transliterate);
 	auto src = str.toStdU32String();
 	src.push_back(0);
