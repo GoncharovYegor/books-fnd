@@ -24,7 +24,7 @@ struct Comparer
 	}
 };
 
-TEST_F(FindPairTest, FindIteratorByFirst)
+TEST_F(FindPairTest, FindItByFirst)
 {
 	EXPECT_EQ(FindPairIteratorByFirst(begin, end, 0), end);
 	EXPECT_STREQ(FindPairIteratorByFirst(begin, end, 1)->second.data(), "foo");
@@ -45,7 +45,7 @@ TEST_F(FindPairTest, FindIteratorByFirst)
 	EXPECT_EQ(FindPairIteratorByFirst(array, 4), std::cend(array));
 }
 
-TEST_F(FindPairTest, FindIteratorByFirstWithComparer)
+TEST_F(FindPairTest, FindItByFirstWithComparer)
 {
 	EXPECT_EQ(FindPairIteratorByFirst(begin, end, 1, Comparer {}), end);
 	EXPECT_STREQ(FindPairIteratorByFirst(begin, end, 2, Comparer {})->second.data(), "foo");
@@ -150,7 +150,7 @@ TEST_F(FindPairTest, FindSecondWithComparerWithDefault)
 	EXPECT_STREQ(FindSecond(array, 4, "hoy").data(), "hoy");
 }
 
-TEST_F(FindPairTest, FindIteratorBySecond)
+TEST_F(FindPairTest, FindItBySecond)
 {
 	EXPECT_EQ(FindPairIteratorBySecond(begin, end, ""), end);
 	EXPECT_EQ(FindPairIteratorBySecond(begin, end, "foo")->first, 1);
@@ -171,7 +171,7 @@ TEST_F(FindPairTest, FindIteratorBySecond)
 	EXPECT_EQ(FindPairIteratorBySecond(array, "hoy"), std::end(array));
 }
 
-TEST_F(FindPairTest, FindIteratorBySecondWithPszComparer)
+TEST_F(FindPairTest, FindItBySecondWithPszComparer)
 {
 	EXPECT_EQ(FindPairIteratorBySecond(begin, end, "", PszComparer {}), end);
 	EXPECT_EQ(FindPairIteratorBySecond(begin, end, "foo", PszComparer {})->first, 1);
@@ -192,7 +192,7 @@ TEST_F(FindPairTest, FindIteratorBySecondWithPszComparer)
 	EXPECT_EQ(FindPairIteratorBySecond(array, "hoy", PszComparer {}), std::end(array));
 }
 
-TEST_F(FindPairTest, FindIteratorBySecondWithPszComparerCaseInsensitive)
+TEST_F(FindPairTest, FindItBySecondCaseInsensitive)
 {
 	EXPECT_EQ(FindPairIteratorBySecond(begin, end, "", PszComparerCaseInsensitive {}), end);
 	EXPECT_EQ(FindPairIteratorBySecond(begin, end, "foO", PszComparerCaseInsensitive {})->first, 1);
@@ -255,7 +255,7 @@ TEST_F(FindPairTest, FindFirstWithPszComparer)
 	EXPECT_DEBUG_DEATH(FindFirst(array, "hoy", PszComparer {}), "");
 }
 
-TEST_F(FindPairTest, FindFirstWithPszComparerCaseInsensitive)
+TEST_F(FindPairTest, FindFirstWithCaseInsensitive)
 {
 	EXPECT_DEBUG_DEATH(FindFirst(begin, end, "", PszComparerCaseInsensitive {}), "");
 	EXPECT_EQ(FindFirst(begin, end, "foo", PszComparerCaseInsensitive {}), 1);
@@ -318,7 +318,7 @@ TEST_F(FindPairTest, FindFirstWithDefaultWithPszComparer)
 	EXPECT_EQ(FindFirst(array, "hoy", 42, PszComparer {}), 42);
 }
 
-TEST_F(FindPairTest, FindFirstWithDefaultWithPszComparerCaseInsensitive)
+TEST_F(FindPairTest, FindFirstWithDefaultWithCaseInsensitive)
 {
 	EXPECT_EQ(FindFirst(begin, end, "", 42, PszComparerCaseInsensitive {}), 42);
 	EXPECT_EQ(FindFirst(begin, end, "fOo", 42, PszComparerCaseInsensitive {}), 1);
