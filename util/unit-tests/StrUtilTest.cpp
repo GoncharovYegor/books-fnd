@@ -8,7 +8,7 @@ namespace {
 
 struct Item
 {
-	QString source;
+	QString              source;
 	std::vector<QString> result;
 };
 
@@ -39,7 +39,7 @@ INSTANTIATE_TEST_SUITE_P(
 TEST_P(UniqTitleTest, Test)
 {
 	const auto& [src, test] = GetParam();
-	const auto values = UniqTitle(src);
+	const auto values       = UniqTitle(src);
 	EXPECT_EQ(values, test);
 }
 
