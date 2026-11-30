@@ -178,6 +178,9 @@ private: // ISettings
 
 	void Remove(const QString& key) override
 	{
+		if (key.isEmpty())
+			return;
+
 		m_impl->Remove(key);
 		m_replacement.erase(key);
 	}
@@ -259,6 +262,9 @@ private: // ISettings
 
 	void Remove(const QString& key) override
 	{
+		if (key.isEmpty())
+			return;
+
 		m_impl.Remove(Key(key));
 	}
 
@@ -353,7 +359,13 @@ private: // ISettings
 
 	[[nodiscard]] bool HasGroup(const QString& group) const override
 	{
-		return GetGroups({}).contains(group);
+		auto list = group.split('/');
+		if (list.size() < 2)
+			return GetGroups({}).contains(group);
+
+		const auto last = std::move(list.back());
+		list.pop_back();
+		return GetGroups(list.join('/')).contains(last);
 	}
 
 	[[nodiscard]] QStringList GetKeys(const QString& prefix) const override
@@ -397,7 +409,13 @@ private: // ISettings
 
 	void Remove(const QString& key) override
 	{
+		if (key.isEmpty())
+			return;
+
 		std::lock_guard lock(m_mutex);
+		if (!m_settings.contains(key) && !HasGroup(key))
+			return;
+
 		m_settings.remove(key);
 		m_settings.sync();
 	}

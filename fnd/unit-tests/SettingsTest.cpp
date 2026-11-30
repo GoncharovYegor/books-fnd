@@ -342,6 +342,7 @@ TEST_F(SettingsDecoratorTest, Remove)
 		EXPECT_EQ(key, "int");
 		called = true;
 	});
+	EXPECT_NO_THROW(settings->Remove(""));
 	EXPECT_NO_THROW(settings->Remove("int"));
 	EXPECT_CALL(*impl, HasKey).WillOnce(testing::Return(false));
 	EXPECT_FALSE(settings->HasKey("int"));
@@ -505,7 +506,7 @@ TEST_F(SettingsTest, Groups)
 	EXPECT_FALSE(settings->HasGroup("second/key/test"));
 	EXPECT_TRUE(settings->HasGroup("first"));
 	EXPECT_TRUE(settings->HasGroup("second"));
-	EXPECT_FALSE(settings->HasGroup("second/key"));
+	EXPECT_TRUE(settings->HasGroup("second/key"));
 
 	EXPECT_TRUE(std::ranges::equal(settings->GetGroups() | std::views::common | std::ranges::to<std::set>(), std::set<QString> { "first", "second" }));
 	EXPECT_TRUE(settings->GetGroups("kiss").isEmpty());
@@ -517,6 +518,8 @@ TEST_F(SettingsTest, Groups)
 TEST_F(SettingsTest, Remove)
 {
 	Fill();
+
+	EXPECT_NO_THROW(settings->Remove(""));
 
 	EXPECT_TRUE(settings->HasKey("bool"));
 	EXPECT_NO_THROW(settings->Remove("bool"));
@@ -558,7 +561,8 @@ TEST_F(SettingsTest, GroupSettings)
 		EXPECT_FALSE(settings->Get("first/1").toBool());
 		EXPECT_TRUE(std::ranges::equal(group->GetKeys() | std::views::common | std::ranges::to<std::set>(), std::set<QString> { "1", "2" }));
 		EXPECT_TRUE(group->GetGroups().isEmpty());
-		group->Remove("1");
+		EXPECT_NO_THROW(group->Remove(""));
+		EXPECT_NO_THROW(group->Remove("1"));
 		EXPECT_FALSE(group->HasKey("1"));
 		EXPECT_FALSE(settings->HasKey("first/1"));
 	}
@@ -608,6 +612,33 @@ TEST_F(SettingsTest, GroupSettings4)
 	Fill();
 	const auto group = settings->CreateGroupSettings("");
 	EXPECT_TRUE(group->HasGroup("first"));
+}
+
+TEST_F(SettingsTest, GroupSettings5)
+{
+	{
+		const auto group = settings->CreateGroupSettings("group/subGroup1");
+		group->Set("key1", "value1");
+		group->Set("key2", "value2");
+		group->Remove("key3");
+	}
+	{
+		const auto group = settings->CreateGroupSettings("group/subGroup2");
+		group->Set("key1", "value1");
+		group->Set("key2", "value2");
+		group->Remove("key4");
+	}
+	settings->CreateGroupSettings("group")->Set("key", "value");
+
+	const auto group = settings->CreateGroupSettings("group");
+	const auto subGroups = group->GetGroups();
+	ASSERT_EQ(subGroups.size(), 2);
+	for (const auto& subGroup : subGroups)
+	{
+		const auto subGroupSettings = group->CreateGroupSettings(subGroup);
+		EXPECT_EQ(subGroupSettings->Get("key1"), "value1");
+		EXPECT_EQ(subGroupSettings->Get("key2"), "value2");
+	}
 }
 
 TEST_F(SettingsTest, GroupSettingsMultiThreading)
