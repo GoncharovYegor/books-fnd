@@ -12,8 +12,12 @@ template <typename T>
 int BindImpl(ICommand& command, size_t index, T value) = delete;
 template <typename T>
 int BindImpl(ICommand& command, std::string_view name, T value) = delete;
+
 template <typename T>
 concept IsString = std::is_same_v<T, const std::string&> || std::is_same_v<T, std::string> || std::is_same_v<T, const char*> || std::is_same_v<T, QStringView> || std::is_same_v<T, QString>;
+
+template <typename T>
+concept IsEnum = std::is_enum_v<T>;
 
 template <typename T>
 struct is_optional : std::false_type
@@ -28,7 +32,7 @@ struct is_optional<std::optional<T>> : std::true_type
 template <typename T>
 concept IsOptional = is_optional<T>::value;
 template <typename T>
-concept NotString = !IsString<T> && !IsOptional<T>;
+concept NotString = !IsString<T> && !IsOptional<T> && !IsEnum<T>;
 
 class ICommand // NOLINT(cppcoreguidelines-special-member-functions)
 {
@@ -127,6 +131,14 @@ public:
 	{
 		return BindImpl<T>(*this, index, value);
 	}
+
+	template <IsEnum T>
+	int Bind(const size_t index, T value)
+	{
+		using underlying = typename std::underlying_type<T>::type;
+		return BindImpl<underlying>(*this, index, static_cast<underlying>(value));
+	}
+
 
 	template <IsOptional T>
 	int Bind(const size_t index, T value)

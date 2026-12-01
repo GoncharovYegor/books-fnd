@@ -131,6 +131,18 @@ TEST_F(DatabaseTest, CommandBinder3)
 	tr->Commit();
 }
 
+TEST_F(DatabaseTest, CommandBinder4)
+{
+	enum class MyEnum
+	{
+		Value = 42
+	};
+	const auto tr      = dw->CreateTransaction();
+	const auto command = tr->CreateCommand("insert into TestTable(TestID) values(?)");
+	*command << MyEnum::Value;
+	tr->Commit();
+}
+
 TEST_F(DatabaseTest, QueryBinder)
 {
 	{
@@ -140,7 +152,6 @@ TEST_F(DatabaseTest, QueryBinder)
 		command->Execute();
 		tr->Commit();
 	}
-
 	{
 		const auto query = dr->CreateQuery("select TestID, TestTitle, TestValue from TestTable");
 		query->ForEach([&](IQuery& query) {
