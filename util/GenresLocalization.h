@@ -245,6 +245,7 @@ inline constexpr const char* GENRES[] {
 	QT_TRANSLATE_NOOP("Genre", "nonfiction"),
 	QT_TRANSLATE_NOOP("Genre", "travel_notes"),
 	QT_TRANSLATE_NOOP("Genre", "nonf_biography"),
+	QT_TRANSLATE_NOOP("Genre", "auto_biography"),
 	QT_TRANSLATE_NOOP("Genre", "nonf_publicism"),
 	QT_TRANSLATE_NOOP("Genre", "nonf_criticism"),
 	QT_TRANSLATE_NOOP("Genre", "design"),
