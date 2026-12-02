@@ -101,8 +101,9 @@ class BinInputStream final : public xercesc_3_3::BinInputStream
 {
 public:
 	explicit BinInputStream(QIODevice& source)
-		: m_source(source)
+		: m_source { source }
 	{
+		assert(m_source.isOpen());
 	}
 
 	void SetStopped(const bool value) noexcept
