@@ -630,7 +630,7 @@ TEST_F(SettingsTest, GroupSettings5)
 	}
 	settings->CreateGroupSettings("group")->Set("key", "value");
 
-	const auto group = settings->CreateGroupSettings("group");
+	const auto group     = settings->CreateGroupSettings("group");
 	const auto subGroups = group->GetGroups();
 	ASSERT_EQ(subGroups.size(), 2);
 	for (const auto& subGroup : subGroups)

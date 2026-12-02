@@ -139,7 +139,6 @@ public:
 		return BindImpl<underlying>(*this, index, static_cast<underlying>(value));
 	}
 
-
 	template <IsOptional T>
 	int Bind(const size_t index, T value)
 	{
