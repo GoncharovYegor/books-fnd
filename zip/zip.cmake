@@ -101,7 +101,7 @@ add_custom_command(
 
 add_custom_target(7z ALL DEPENDS "${SEVENZIP_FINAL_FILE}")
 if(MSVC)
-	set_property(TARGET 7z PROPERTY FOLDER Foundation/Zip)
+	set_property(TARGET 7z PROPERTY FOLDER 3rdParty)
 endif()
 
 set(BIT7Z_AUTO_FORMAT ON CACHE BOOL "enable auto format support" FORCE)
@@ -117,11 +117,11 @@ if(MSVC)
 	if(NOT BIT7Z_LIBRARY_TARGET)
 		set(BIT7Z_LIBRARY_TARGET bit7z)
 	endif()
-	set_property(TARGET ${BIT7Z_LIBRARY_TARGET} PROPERTY FOLDER ThirdParty)
+	set_property(TARGET ${BIT7Z_LIBRARY_TARGET} PROPERTY FOLDER 3rdParty)
 endif()
 
 AddTarget(zip	shared_lib
-	PROJECT_GROUP Foundation/Zip
+	PROJECT_GROUP Foundation
 	SOURCE_DIRECTORY
 		"${CMAKE_CURRENT_LIST_DIR}"
 	EXCLUDE_SOURCES
@@ -141,7 +141,7 @@ AddTarget(zip	shared_lib
 
 AddGTest(zip
     MOCK
-	PROJECT_GROUP UT/Foundation/Zip
+	PROJECT_GROUP UT/Foundation
 	SOURCE_DIRECTORY
 		"${CMAKE_CURRENT_LIST_DIR}/unit-tests"
     LINK_LIBRARIES
