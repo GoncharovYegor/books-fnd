@@ -492,6 +492,32 @@ TEST_P(ZipMainFormatTest, ReadWriteBigFile)
 	EXPECT_EQ(stream.pos(), 17 * 1024 * 1024);
 }
 
+TEST(ZipTest, DestroyFileReaderWhileExtracting)
+{
+	// The archive goes while a file is still being extracted from it: the extraction reads the archive file until it ends.
+	// Without the fix ThreadSanitizer reports that the archive file is closed during the extraction.
+	const QTemporaryDir dir;
+	ASSERT_TRUE(dir.isValid());
+
+	const auto filePath = dir.filePath("big.zip");
+	{
+		QByteArray bytes(8 * 1024 * 1024, Qt::Uninitialized);
+		std::ranges::generate(bytes, [state = uint32_t { 42 }]() mutable {
+			state = state * 1664525u + 1013904223u;
+			return static_cast<char>(state >> 24);
+		});
+		Zip zip(filePath, Zip::Format::Zip);
+		zip.SetProperty(Zip::PropertyId::CompressionLevel, QVariant::fromValue(Zip::CompressionLevel::None));
+		const auto zipFiles = Zip::CreateZipFileController();
+		zipFiles->AddFile("42.dat", bytes);
+		ASSERT_NO_THROW(zip.Write(*zipFiles));
+	}
+
+	const Zip  zip(filePath);
+	const auto streamWrapper = zip.Read("42.dat");
+	EXPECT_EQ(streamWrapper->GetStream().read(1).size(), 1);
+}
+
 struct ZipSingleFileTest : ZipTest
 {
 };
