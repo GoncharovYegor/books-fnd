@@ -303,6 +303,11 @@ public:
 		SetCallbacks();
 	}
 
+	~ReaderFile() override
+	{
+		m_ctx.reset(); // a running extraction reads m_stream
+	}
+
 private:
 	static std::ifstream CreateStream(const QString& filename)
 	{
@@ -331,6 +336,11 @@ public:
 		m_ctx     = std::make_unique<Context>(*m_archive);
 		m_files   = CreateFileList(*m_archive);
 		SetCallbacks();
+	}
+
+	~ReaderStream() override
+	{
+		m_ctx.reset(); // a running extraction reads m_bytes
 	}
 
 protected:
