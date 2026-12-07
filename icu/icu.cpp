@@ -16,8 +16,8 @@
 
 bool ICU_Transliterate(const char* id, const std::u32string* src, std::u32string* dst)
 {
-	UErrorCode           status  = U_ZERO_ERROR;
-	icu::Transliterator* myTrans = icu::Transliterator::createInstance(id, UTRANS_FORWARD, status);
+	UErrorCode                                 status = U_ZERO_ERROR;
+	const std::unique_ptr<icu::Transliterator> myTrans { icu::Transliterator::createInstance(id, UTRANS_FORWARD, status) };
 	if (!myTrans)
 	{
 		*dst = *src;
