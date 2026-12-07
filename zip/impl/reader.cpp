@@ -63,7 +63,8 @@ public:
 
 	ptrdiff_t Seek(ptrdiff_t offset)
 	{
-		size_t position = 0;
+		std::lock_guard lock(m_queueGuard);
+		size_t          position = 0;
 		for (const auto sz = m_queue.size(); position < sz && offset >= static_cast<ptrdiff_t>(m_queue[position].length); ++position)
 			offset -= static_cast<ptrdiff_t>(m_queue[position].length);
 
