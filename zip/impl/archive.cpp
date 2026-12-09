@@ -292,6 +292,8 @@ protected:
 
 class ReaderFile : public Reader
 {
+	NON_COPY_MOVABLE(ReaderFile)
+
 public:
 	ReaderFile(const QString& filename, std::shared_ptr<ProgressCallback> progress)
 		: Reader(std::move(progress))
@@ -305,7 +307,7 @@ public:
 
 	~ReaderFile() override
 	{
-		m_ctx.reset(); // a running extraction reads m_stream
+		m_ctx.reset();
 	}
 
 private:
@@ -323,6 +325,8 @@ private:
 
 class ReaderStream : public Reader
 {
+	NON_COPY_MOVABLE(ReaderStream)
+
 public:
 	ReaderStream(QIODevice& stream, std::shared_ptr<ProgressCallback> progress)
 		: Reader(std::move(progress))
@@ -340,7 +344,7 @@ public:
 
 	~ReaderStream() override
 	{
-		m_ctx.reset(); // a running extraction reads m_bytes
+		m_ctx.reset();
 	}
 
 protected:
