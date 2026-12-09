@@ -292,6 +292,8 @@ protected:
 
 class ReaderFile : public Reader
 {
+	NON_COPY_MOVABLE(ReaderFile)
+
 public:
 	ReaderFile(const QString& filename, std::shared_ptr<ProgressCallback> progress)
 		: Reader(std::move(progress))
@@ -301,6 +303,11 @@ public:
 		m_ctx     = std::make_unique<Context>(*m_archive);
 		m_files   = CreateFileList(*m_archive);
 		SetCallbacks();
+	}
+
+	~ReaderFile() override
+	{
+		m_ctx.reset();
 	}
 
 private:
@@ -318,6 +325,8 @@ private:
 
 class ReaderStream : public Reader
 {
+	NON_COPY_MOVABLE(ReaderStream)
+
 public:
 	ReaderStream(QIODevice& stream, std::shared_ptr<ProgressCallback> progress)
 		: Reader(std::move(progress))
@@ -331,6 +340,11 @@ public:
 		m_ctx     = std::make_unique<Context>(*m_archive);
 		m_files   = CreateFileList(*m_archive);
 		SetCallbacks();
+	}
+
+	~ReaderStream() override
+	{
+		m_ctx.reset();
 	}
 
 protected:
